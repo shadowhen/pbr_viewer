@@ -5,14 +5,21 @@
 void Framebuffer::init(int width, int height)
 {
 	glCreateFramebuffers(1, &fbo);
-	glCreateFramebuffers(1, &rbo);
+	glCreateRenderbuffers(1, &rbo);
 
-	createAttachments(width, height);
+	// allocate texture for color
+	glCreateTextures(GL_TEXTURE_2D, 1, &colorTex);
+	glTextureStorage2D(colorTex, 1, GL_RGBA16F, width, height);
+	glTextureParameteri(colorTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTextureParameteri(colorTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
+	// attach color texture to framebuffer
 	glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, colorTex, 0);
-	glNamedFramebufferTexture(rbo, GL_DEPTH_STENCIL_ATTACHMENT, depthTex, 0);
 
+	// allocate and attach render buffer to framebuffer
+	glNamedRenderbufferStorage(rbo, GL_DEPTH24_STENCIL8, width, height);
 	glNamedFramebufferRenderbuffer(fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+	
 	if (glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 		throw std::runtime_error("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");
 }
@@ -20,9 +27,8 @@ void Framebuffer::init(int width, int height)
 void Framebuffer::cleanup()
 {
 	glDeleteFramebuffers(1, &fbo);
-	glDeleteFramebuffers(1, &rbo);
+	glDeleteRenderbuffers(1, &rbo);
 	glDeleteTextures(1, &colorTex);
-	glDeleteTextures(1, &depthTex);
 }
 
 void Framebuffer::bind()
@@ -32,33 +38,30 @@ void Framebuffer::bind()
 
 void Framebuffer::resize(int width, int height)
 {
-	// unattach textures
+	// unattach from framebuffer
 	glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, 0, 0);
-	glNamedFramebufferTexture(rbo, GL_DEPTH_STENCIL_ATTACHMENT, 0, 0);
+	glNamedFramebufferRenderbuffer(fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, 0);
 
+	// destroy resources
+	glDeleteRenderbuffers(1, &rbo);
 	glDeleteTextures(1, &colorTex);
-	glDeleteTextures(1, &depthTex);
-
-	createAttachments(width, height);
-
-	glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, colorTex, 0);
-	glNamedFramebufferTexture(rbo, GL_DEPTH_STENCIL_ATTACHMENT, depthTex, 0);
-}
-
-void Framebuffer::createAttachments(int width, int height)
-{
-	// color texture
+	
+	// allocate texture for color
 	glCreateTextures(GL_TEXTURE_2D, 1, &colorTex);
-
+	glTextureStorage2D(colorTex, 1, GL_RGBA16F, width, height);
 	glTextureParameteri(colorTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTextureParameteri(colorTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTextureStorage2D(colorTex, 1, GL_RGBA16F, width, height);
 
-	// depth texture
-	glCreateTextures(GL_TEXTURE_2D, 1, &depthTex);
-	glTextureParameteri(depthTex, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTextureParameteri(depthTex, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTextureStorage2D(depthTex, 1, GL_UNSIGNED_INT_24_8, width, height);
+	// attach color texture to framebuffer
+	glNamedFramebufferTexture(fbo, GL_COLOR_ATTACHMENT0, colorTex, 0);
+
+	// allocate and attach render buffer to framebuffer
+	glCreateRenderbuffers(1, &rbo);
+	glNamedRenderbufferStorage(rbo, GL_DEPTH24_STENCIL8, width, height);
+	glNamedFramebufferRenderbuffer(fbo, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, rbo);
+
+	if (glCheckNamedFramebufferStatus(fbo, GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+		throw std::runtime_error("ERROR::FRAMEBUFFER:: Framebuffer is not complete!");
 }
 
 GLuint Framebuffer::getColorTexture() const

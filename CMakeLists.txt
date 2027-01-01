@@ -39,7 +39,7 @@ add_executable(${PROJECT_NAME}
 	src/pbr_viewer.cpp
     src/camera.cpp
 	src/renderer.cpp
-	src/framebuffer.cpp
+	src/framebuffer.cpp	
 )
 target_link_libraries(${PROJECT_NAME} PUBLIC 
 	glad 

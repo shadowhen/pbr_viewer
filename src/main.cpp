@@ -37,6 +37,9 @@ struct Viewer
 	std::vector<Shader> shaders;
 	std::vector<Entity> entities;
 
+	Shader skyboxShader;
+	GLuint skyboxTex;
+
 	Renderer renderer;
 
 	double deltaTime;
@@ -232,10 +235,22 @@ void init()
 
 	// framebuffer setup
 	framebuffer.init(viewport.width, viewport.height);
+
+	// load skybox
+	viewer.skyboxShader = Shader{ "resources/skybox.vert", "resources/skybox.frag" };
+	viewer.skyboxTex = load_cubemap_from_files({
+		"resources/skybox/right.jpg",
+		"resources/skybox/left.jpg",
+		"resources/skybox/top.jpg",
+		"resources/skybox/bottom.jpg",
+		"resources/skybox/front.jpg",
+		"resources/skybox/back.jpg"
+	});
 }
 
 void cleanup()
 {
+	glDeleteTextures(1, &viewer.skyboxTex);
 	clearModels();
 
 	framebuffer.cleanup();
@@ -313,6 +328,14 @@ void run()
 			// draw the model
 			viewer.renderer.renderModel(shader, *model, modelMat);
 		}
+
+		// skybox
+		// ------------------------
+		glDepthFunc(GL_LEQUAL);
+		viewer.skyboxShader.use();
+		viewer.skyboxShader.setMat4("view", glm::mat4(glm::mat3(view)));
+		viewer.renderer.renderSkybox(viewer.skyboxShader, viewer.skyboxTex);
+		glDepthFunc(GL_LESS);
 
 		// second pass with default framebuffer
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);

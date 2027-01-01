@@ -72,6 +72,65 @@ void Renderer::init()
 		glVertexArrayVertexBuffer(screenVertexArray, 0, screenVertexBuffer, 0, sizeof(float) * 4);
 		glVertexArrayElementBuffer(screenVertexArray, screenIndexBuffer);
 	}
+	
+	// skybox
+	{
+		const float skyboxVertices[] = {
+			// positions          
+			-1.0f,  1.0f, -1.0f,
+			-1.0f, -1.0f, -1.0f,
+			 1.0f, -1.0f, -1.0f,
+			 1.0f, -1.0f, -1.0f,
+			 1.0f,  1.0f, -1.0f,
+			-1.0f,  1.0f, -1.0f,
+
+			-1.0f, -1.0f,  1.0f,
+			-1.0f, -1.0f, -1.0f,
+			-1.0f,  1.0f, -1.0f,
+			-1.0f,  1.0f, -1.0f,
+			-1.0f,  1.0f,  1.0f,
+			-1.0f, -1.0f,  1.0f,
+
+			 1.0f, -1.0f, -1.0f,
+			 1.0f, -1.0f,  1.0f,
+			 1.0f,  1.0f,  1.0f,
+			 1.0f,  1.0f,  1.0f,
+			 1.0f,  1.0f, -1.0f,
+			 1.0f, -1.0f, -1.0f,
+
+			-1.0f, -1.0f,  1.0f,
+			-1.0f,  1.0f,  1.0f,
+			 1.0f,  1.0f,  1.0f,
+			 1.0f,  1.0f,  1.0f,
+			 1.0f, -1.0f,  1.0f,
+			-1.0f, -1.0f,  1.0f,
+
+			-1.0f,  1.0f, -1.0f,
+			 1.0f,  1.0f, -1.0f,
+			 1.0f,  1.0f,  1.0f,
+			 1.0f,  1.0f,  1.0f,
+			-1.0f,  1.0f,  1.0f,
+			-1.0f,  1.0f, -1.0f,
+
+			-1.0f, -1.0f, -1.0f,
+			-1.0f, -1.0f,  1.0f,
+			 1.0f, -1.0f, -1.0f,
+			 1.0f, -1.0f, -1.0f,
+			-1.0f, -1.0f,  1.0f,
+			 1.0f, -1.0f,  1.0f
+		};
+
+		glCreateVertexArrays(1, &skyboxVertexArray);
+
+		glEnableVertexArrayAttrib(skyboxVertexArray, 0);
+		glVertexArrayAttribFormat(skyboxVertexArray, 0, 3, GL_FLOAT, GL_FALSE, 0);
+		glVertexArrayAttribBinding(skyboxVertexArray, 0, 0);
+
+		glCreateBuffers(1, &cubeVertexBuffer);
+		glNamedBufferStorage(cubeVertexBuffer, sizeof(skyboxVertices), skyboxVertices, 0);
+
+		glVertexArrayVertexBuffer(skyboxVertexArray, 0, cubeVertexBuffer, 0, 3 * sizeof(float));
+	}
 }
 
 void Renderer::cleanup()
@@ -98,6 +157,14 @@ void Renderer::renderScreen(Shader& shader, GLuint textureBuffer)
 	glBindTextureUnit(0, textureBuffer);
 	shader.setInt("screenTexture", 0);
 	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+
+void Renderer::renderSkybox(Shader& shader, GLuint cubemapTexture)
+{
+	glBindVertexArray(skyboxVertexArray);
+	glBindTextureUnit(0, cubemapTexture);
+	shader.setInt("skybox", 0);
+	glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
 void Renderer::drawModel(Shader& shader, const Model& model, const glm::mat4& matrix, const std::shared_ptr<Node>& node)

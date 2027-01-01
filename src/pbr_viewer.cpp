@@ -163,3 +163,44 @@ unsigned int load_texture_from_file(const std::filesystem::path& path, bool isSR
 	}
 	return textureId;
 }
+
+unsigned int load_cubemap_from_files(const std::vector<std::filesystem::path> faces)
+{
+	unsigned int textureCubemap;
+
+	glCreateTextures(GL_TEXTURE_CUBE_MAP, 1, &textureCubemap);
+
+	bool allocatedStorage = false;
+
+	int width, height, nrChannels;
+	unsigned char* data;
+
+	for (int i = 0; i < faces.size(); i++)
+	{
+		data = stbi_load(faces[i].string().c_str(), &width, &height, &nrChannels, 0);
+		if (data)
+		{
+			if (!allocatedStorage)
+			{
+				glTextureStorage2D(textureCubemap, 1, GL_RGB8, width, height);
+				allocatedStorage = true;
+			}
+
+			glTextureSubImage3D(textureCubemap, 0, 0, 0, i, width, height, 1, GL_RGB, GL_UNSIGNED_BYTE, data);
+			stbi_image_free(data);
+		}
+		else
+		{
+			std::cerr << "Cubemap tex failed to load at path: " << faces[i] << "\n";
+			stbi_image_free(data);
+		}
+	}
+
+	glTextureParameteri(textureCubemap, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTextureParameteri(textureCubemap, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTextureParameteri(textureCubemap, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(textureCubemap, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(textureCubemap, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+	return textureCubemap;
+}

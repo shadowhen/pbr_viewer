@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <vector>
 
 #include "stb_image.h"
 
@@ -21,3 +22,5 @@ bool try_compile_program(const std::filesystem::path& vertexShaderPath, const st
 bool try_load_texture(const std::filesystem::path& path, bool isSRGB, unsigned int& texture);
 
 unsigned int load_texture_from_file(const std::filesystem::path& path, bool isSRGB);
+
+unsigned int load_cubemap_from_files(const std::vector<std::filesystem::path> faces);

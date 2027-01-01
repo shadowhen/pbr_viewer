@@ -13,11 +13,8 @@ public:
 	GLuint getColorTexture() const;
 
 private:
-	void createAttachments(int width, int height);
-
 	GLuint fbo;
 	GLuint rbo;
 
 	GLuint colorTex;
-	GLuint depthTex;
 };
