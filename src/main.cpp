@@ -37,6 +37,7 @@ struct Viewer
 	std::vector<Shader> shaders;
 	std::vector<Entity> entities;
 
+	bool enableSkybox = true;
 	Shader skyboxShader;
 	GLuint skyboxTex;
 
@@ -331,11 +332,14 @@ void run()
 
 		// skybox
 		// ------------------------
-		glDepthFunc(GL_LEQUAL);
-		viewer.skyboxShader.use();
-		viewer.skyboxShader.setMat4("view", glm::mat4(glm::mat3(view)));
-		viewer.renderer.renderSkybox(viewer.skyboxShader, viewer.skyboxTex);
-		glDepthFunc(GL_LESS);
+		if (viewer.enableSkybox)
+		{
+			glDepthFunc(GL_LEQUAL);
+			viewer.skyboxShader.use();
+			viewer.skyboxShader.setMat4("view", glm::mat4(glm::mat3(view)));
+			viewer.renderer.renderSkybox(viewer.skyboxShader, viewer.skyboxTex);
+			glDepthFunc(GL_LESS);
+		}
 
 		// second pass with default framebuffer
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -363,6 +367,12 @@ void run()
 				{
 					loadModel(path.get());
 				}
+			}
+
+			// Enable/disable skybox
+			if (ImGui::Button(viewer.enableSkybox ? "Skybox ON" : "Skybox OFF"))
+			{
+				viewer.enableSkybox = !viewer.enableSkybox;
 			}
 
 			// Reset camera
